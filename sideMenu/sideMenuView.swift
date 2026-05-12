@@ -8,11 +8,46 @@
 import SwiftUI
 
 struct sideMenuView: View {
+    @Binding var isShowing: Bool
+    @State private var selectedOption: sideMenuOptionModel?
+    @Binding var selectedTab: Int
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack{
+            if isShowing{
+                Rectangle()
+                    .opacity(0.3)
+                    .ignoresSafeArea()
+                    .onTapGesture { isShowing.toggle() }
+                
+                HStack{
+                    VStack(alignment: .leading,spacing: 20)   {
+                        sideMenuHeaderView()
+                        
+                        VStack{
+                            ForEach(sideMenuOptionModel.allCases){ option in
+                                Button(action: {
+                                    selectedOption = option
+                                    selectedTab = option.rawValue
+                                }, label: {
+                                    sideMenuRowView(option: option, selectedOption: $selectedOption)
+                                })
+                            }
+                        }
+                        Spacer()
+                    }
+                    .frame(width: 270, alignment: .leading)
+                    .padding()
+                    .background(Color.white)
+                    Spacer()
+                }
+                .transition(.move(edge: .leading))
+            }
+        }
+   
+        .animation(.easeInOut, value: isShowing)
     }
 }
 
 #Preview {
-    sideMenuView()
+    sideMenuView(isShowing: .constant(true), selectedTab: .constant(0))
 }
